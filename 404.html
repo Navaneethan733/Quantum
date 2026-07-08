@@ -37,7 +37,7 @@
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
-html{ scroll-behavior:smooth; }
+html{ scroll-behavior:smooth; overflow-x:hidden; }
 
 @media (prefers-reduced-motion: reduce){
   html{ scroll-behavior:auto; }
@@ -122,13 +122,14 @@ input, textarea{ font-family:inherit; }
   align-items:center;
   gap:24px;
   padding:18px var(--pad);
-  background:rgba(247,245,241,0.78);
+  background:rgba(0,0,0,0.5);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid transparent;
+  border-bottom:1px solid rgba(255,255,255,0.08);
   transition:border-color 0.4s ease, background 0.4s ease;
+  color:#fff;
 }
-.nav.scrolled{ border-bottom-color:var(--line); }
+.nav.scrolled{ border-bottom-color:rgba(255,255,255,0.15); }
 
 .logo{
   display:flex;
@@ -145,17 +146,17 @@ input, textarea{ font-family:inherit; }
   align-items:center;
   gap:10px;
   font-size:0.92rem;
-  color:var(--ink-soft);
+  color:rgba(255,255,255,0.7);
   margin-right:auto;
   margin-left:16px;
 }
-.nav-links a{ transition:color 0.25s ease; }
-.nav-links a:hover{ color:var(--ink); }
-.nav-sep{ color:var(--ink-dim); font-size:0.8rem; }
+.nav-links a{ color:inherit; transition:color 0.25s ease; }
+.nav-links a:hover{ color:#fff; }
+.nav-sep{ color:rgba(255,255,255,0.3); font-size:0.8rem; }
 
 .nav-right{ display:flex; align-items:center; gap:18px; }
-.nav-social{ display:flex; gap:14px; font-size:0.85rem; color:var(--ink-soft); }
-.nav-social a{ transition:color 0.25s ease; }
+.nav-social{ display:flex; gap:14px; font-size:0.85rem; color:rgba(255,255,255,0.7); }
+.nav-social a{ color:inherit; transition:color 0.25s ease; }
 .nav-social a:hover{ color:var(--ion); }
 
 .hamburger{
@@ -168,7 +169,7 @@ input, textarea{ font-family:inherit; }
 }
 .hamburger span{
   width:20px; height:1.5px;
-  background:var(--ink);
+  background:#fff;
   transition:transform 0.3s ease, opacity 0.3s ease;
 }
 .hamburger.active span:first-child{ transform:translateY(3.25px) rotate(45deg); }
@@ -493,6 +494,70 @@ input, textarea{ font-family:inherit; }
 </head>
 <body>
 
+<!-- ============ PRELOADER ============ -->
+<div class="preloader" id="preloader">
+
+  <!-- Layer 1: Deep space particle canvas -->
+  <canvas id="plCanvas"></canvas>
+
+  <!-- Layer 2: Quantum circuit grid overlay -->
+  <div class="pl-grid"></div>
+
+  <!-- Layer 3: Bloch sphere canvas (main centrepiece) -->
+  <div class="pl-sphere-wrap">
+    <canvas id="plSphere" width="320" height="320"></canvas>
+    <div class="pl-sphere-ring pl-ring-1"></div>
+    <div class="pl-sphere-ring pl-ring-2"></div>
+    <div class="pl-sphere-ring pl-ring-3"></div>
+  </div>
+
+  <!-- Layer 4: Scan-line overlay -->
+  <div class="pl-scanline"></div>
+
+  <!-- Layer 5: Top-left corner HUD -->
+  <div class="pl-hud pl-hud-tl">
+    <span class="pl-hud-label">SYS</span>
+    <span class="pl-hud-val" id="plSysVal">BOOT</span>
+  </div>
+  <div class="pl-hud pl-hud-tr">
+    <span class="pl-hud-label">TEMP</span>
+    <span class="pl-hud-val" id="plTemp">15mK</span>
+  </div>
+  <div class="pl-hud pl-hud-bl">
+    <span class="pl-hud-label">QUBITS</span>
+    <span class="pl-hud-val" id="plQubits">000/128</span>
+  </div>
+  <div class="pl-hud pl-hud-br">
+    <span class="pl-hud-label">FIDELITY</span>
+    <span class="pl-hud-val" id="plFidelity">—</span>
+  </div>
+
+  <!-- Layer 6: Centre UI -->
+  <div class="pl-center">
+    <div class="pl-brand">
+      <div class="pl-brand-line"></div>
+      <span class="pl-brand-word" id="plBrandWord">STACKLY</span>
+      <div class="pl-brand-line"></div>
+    </div>
+    <div class="pl-status-wrap">
+      <span class="pl-cursor">▌</span>
+      <span class="pl-status" id="plStatus">INITIALIZING QUANTUM SYSTEM</span>
+    </div>
+    <div class="pl-progress-outer">
+      <div class="pl-progress-track">
+        <div class="pl-progress-fill" id="plFill"></div>
+        <div class="pl-progress-glow" id="plGlow"></div>
+      </div>
+      <span class="pl-pct" id="plPct">0%</span>
+    </div>
+    <div class="pl-braket" id="plBraket">|Ψ⟩ = α|0⟩ + β|1⟩</div>
+  </div>
+
+  <!-- Layer 7: Binary rain columns -->
+  <canvas id="plRain"></canvas>
+
+</div>
+
 <div class="grain"></div>
 
 <!-- NAV -->
@@ -692,7 +757,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ============================================
+  // Back to Top Button
+  // ============================================
+  const backToTopBtn = document.createElement('button');
+  backToTopBtn.id = 'backToTop';
+  backToTopBtn.setAttribute('aria-label', 'Back to top');
+  backToTopBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+  document.body.appendChild(backToTopBtn);
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      backToTopBtn.classList.add('visible');
+    } else {
+      backToTopBtn.classList.remove('visible');
+    }
+  });
+
+  backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
 });
 </script>
+<script src="script.js"></script>
 </body>
 </html>

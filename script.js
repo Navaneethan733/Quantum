@@ -624,4 +624,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* ---------- Back to Top Button ---------- */
+  const backToTopBtn = document.createElement('button');
+  backToTopBtn.id = 'backToTop';
+  backToTopBtn.setAttribute('aria-label', 'Back to top');
+  backToTopBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+  document.body.appendChild(backToTopBtn);
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      backToTopBtn.classList.add('visible');
+    } else {
+      backToTopBtn.classList.remove('visible');
+    }
+  });
+
+  backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- 404 Redirection for non-nav/footer links & & buttons ---------- */
+  document.addEventListener('click', (e) => {
+    // Safeguard: do not redirect if we are already on the 404 page
+    if (window.location.pathname.includes('404.html')) return;
+
+    const targetLink = e.target.closest('a');
+    const targetButton = e.target.closest('button');
+
+    if (targetLink) {
+      const insideNav = targetLink.closest('header, nav, .nav, .mobile-menu');
+      const insideFooter = targetLink.closest('footer, .footer');
+      if (!insideNav && !insideFooter) {
+        e.preventDefault();
+        window.location.href = '404.html';
+      }
+    } else if (targetButton) {
+      const insideNav = targetButton.closest('header, nav, .nav, .mobile-menu');
+      const insideFooter = targetButton.closest('footer, .footer');
+      if (!insideNav && !insideFooter) {
+        const isSliderDot = targetButton.classList.contains('hero-slide-dot') || targetButton.classList.contains('slide-dot') || targetButton.classList.contains('slide-next');
+        const isFaqToggle = targetButton.classList.contains('faq-q');
+        const isFilterTab = targetButton.classList.contains('filter-tab');
+        const isBackToTop = targetButton.id === 'backToTop';
+
+        if (!isSliderDot && !isFaqToggle && !isFilterTab && !isBackToTop) {
+          e.preventDefault();
+          window.location.href = '404.html';
+        }
+      }
+    }
+  });
+
 });

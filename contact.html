@@ -14,18 +14,20 @@
 /* ── nav override ── */
 .nav{
   position:sticky; top:0;
-  background:rgba(247,245,241,0.92);
+  background:rgba(0,0,0,0.5);
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
-  color:var(--ink);
-  border-bottom:1px solid var(--line);
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,0.08);
   padding:14px clamp(20px,5.5vw,64px);
 }
-.nav-links{ color:var(--ink-soft); }
-.nav-links a:hover{ opacity:1; color:var(--ink); }
-.nav-sep{ color:var(--ink-dim); }
+.nav-links{ color:rgba(255,255,255,0.7); }
+.nav-links a{ color:inherit; }
+.nav-links a:hover{ opacity:1; color:#fff; }
+.nav-sep{ color:rgba(255,255,255,0.3); }
+.nav-social a{ color:#fff; }
 .nav-social a:hover{ opacity:1; color:var(--ion); }
-.hamburger span{ background:var(--ink); }
+.hamburger span{ background:#fff; }
 
 /* ── page-specific ── */
 .contact-page-wrap{
@@ -150,6 +152,70 @@
 </style>
 </head>
 <body>
+
+<!-- ============ PRELOADER ============ -->
+<div class="preloader" id="preloader">
+
+  <!-- Layer 1: Deep space particle canvas -->
+  <canvas id="plCanvas"></canvas>
+
+  <!-- Layer 2: Quantum circuit grid overlay -->
+  <div class="pl-grid"></div>
+
+  <!-- Layer 3: Bloch sphere canvas (main centrepiece) -->
+  <div class="pl-sphere-wrap">
+    <canvas id="plSphere" width="320" height="320"></canvas>
+    <div class="pl-sphere-ring pl-ring-1"></div>
+    <div class="pl-sphere-ring pl-ring-2"></div>
+    <div class="pl-sphere-ring pl-ring-3"></div>
+  </div>
+
+  <!-- Layer 4: Scan-line overlay -->
+  <div class="pl-scanline"></div>
+
+  <!-- Layer 5: Top-left corner HUD -->
+  <div class="pl-hud pl-hud-tl">
+    <span class="pl-hud-label">SYS</span>
+    <span class="pl-hud-val" id="plSysVal">BOOT</span>
+  </div>
+  <div class="pl-hud pl-hud-tr">
+    <span class="pl-hud-label">TEMP</span>
+    <span class="pl-hud-val" id="plTemp">15mK</span>
+  </div>
+  <div class="pl-hud pl-hud-bl">
+    <span class="pl-hud-label">QUBITS</span>
+    <span class="pl-hud-val" id="plQubits">000/128</span>
+  </div>
+  <div class="pl-hud pl-hud-br">
+    <span class="pl-hud-label">FIDELITY</span>
+    <span class="pl-hud-val" id="plFidelity">—</span>
+  </div>
+
+  <!-- Layer 6: Centre UI -->
+  <div class="pl-center">
+    <div class="pl-brand">
+      <div class="pl-brand-line"></div>
+      <span class="pl-brand-word" id="plBrandWord">STACKLY</span>
+      <div class="pl-brand-line"></div>
+    </div>
+    <div class="pl-status-wrap">
+      <span class="pl-cursor">▌</span>
+      <span class="pl-status" id="plStatus">INITIALIZING QUANTUM SYSTEM</span>
+    </div>
+    <div class="pl-progress-outer">
+      <div class="pl-progress-track">
+        <div class="pl-progress-fill" id="plFill"></div>
+        <div class="pl-progress-glow" id="plGlow"></div>
+      </div>
+      <span class="pl-pct" id="plPct">0%</span>
+    </div>
+    <div class="pl-braket" id="plBraket">|Ψ⟩ = α|0⟩ + β|1⟩</div>
+  </div>
+
+  <!-- Layer 7: Binary rain columns -->
+  <canvas id="plRain"></canvas>
+
+</div>
 
 <div class="grain"></div>
 <div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
